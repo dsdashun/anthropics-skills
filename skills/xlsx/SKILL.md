@@ -4,6 +4,23 @@ description: "Use this skill any time a spreadsheet file is the primary input or
 license: Proprietary. LICENSE.txt has complete terms
 ---
 
+## Runtime
+
+Use `uv` for every Python-based command in this skill.
+
+Before running commands, set `XLSX_SKILL_DIR` to the absolute path of this skill directory, meaning the directory that contains this `SKILL.md`.
+
+```bash
+export XLSX_SKILL_DIR="/absolute/path/to/xlsx"
+uv sync --project "$XLSX_SKILL_DIR"
+```
+
+Use `uv sync --project "$XLSX_SKILL_DIR"` once if you want a persistent local environment. Otherwise, `uv run --project "$XLSX_SKILL_DIR" ...` will resolve dependencies on demand.
+
+Input and output files stay relative to your current working directory unless you pass absolute paths.
+
+Inline Python code using pandas/openpyxl can be run through `uv run --project "$XLSX_SKILL_DIR" python script.py`.
+
 # Requirements for Outputs
 
 ## All Excel files
@@ -136,7 +153,7 @@ This applies to ALL calculations - totals, percentages, ratios, differences, etc
 4. **Save**: Write to file
 5. **Recalculate formulas (MANDATORY IF USING FORMULAS)**: Use the scripts/recalc.py script
    ```bash
-   python scripts/recalc.py output.xlsx
+   uv run --project "$XLSX_SKILL_DIR" python "$XLSX_SKILL_DIR/scripts/recalc.py" output.xlsx
    ```
 6. **Verify and fix any errors**: 
    - The script returns JSON with error details
@@ -209,12 +226,12 @@ wb.save('modified.xlsx')
 Excel files created or modified by openpyxl contain formulas as strings but not calculated values. Use the provided `scripts/recalc.py` script to recalculate formulas:
 
 ```bash
-python scripts/recalc.py <excel_file> [timeout_seconds]
+uv run --project "$XLSX_SKILL_DIR" python "$XLSX_SKILL_DIR/scripts/recalc.py" <excel_file> [timeout_seconds]
 ```
 
 Example:
 ```bash
-python scripts/recalc.py output.xlsx 30
+uv run --project "$XLSX_SKILL_DIR" python "$XLSX_SKILL_DIR/scripts/recalc.py" output.xlsx 30
 ```
 
 The script:
@@ -279,6 +296,13 @@ The script returns JSON with error details:
 - Specify data types to avoid inference issues: `pd.read_excel('file.xlsx', dtype={'id': str})`
 - For large files, read specific columns: `pd.read_excel('file.xlsx', usecols=['A', 'C', 'E'])`
 - Handle dates properly: `pd.read_excel('file.xlsx', parse_dates=['date_column'])`
+
+## Dependencies
+
+- `uv` - Python runtime and dependency management for this skill
+- `pyproject.toml` - the Python dependency set for this skill; use it via `uv run --project "$XLSX_SKILL_DIR" ...` or `uv sync --project "$XLSX_SKILL_DIR"`
+- `uv sync --project "$XLSX_SKILL_DIR"` - optional warm-up to create/update the local environment
+- **LibreOffice** - formula recalculation via `scripts/recalc.py` (auto-configured for sandboxed environments via `scripts/office/soffice.py`)
 
 ## Code Style Guidelines
 **IMPORTANT**: When generating Python code for Excel operations:
