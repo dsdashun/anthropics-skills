@@ -1,0 +1,13 @@
+[project]
+name = "codex-skill-xlsx"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+  "defusedxml",
+  "lxml",
+  "openpyxl",
+  "pandas",
+]
+
+[tool.uv]
+package = false

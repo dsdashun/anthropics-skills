@@ -1,7 +1,9 @@
 import sys
 from pypdf import PdfReader
 
-
+"""
+Usage: uv run --project "$PDF_SKILL_DIR" python "$PDF_SKILL_DIR/scripts/check_fillable_fields.py" <file.pdf>
+"""
 
 
 reader = PdfReader(sys.argv[1])
