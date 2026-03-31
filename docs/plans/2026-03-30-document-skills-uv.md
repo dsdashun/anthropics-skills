@@ -68,11 +68,11 @@ The pptx commit (`a30bb0d`) established this pattern:
 
 ## Progress
 
-- [ ] Prerequisite: commit test files and plan to branch
-- [ ] Task 1: Migrate docx skill
-- [ ] Task 2: Migrate pdf skill
-- [ ] Task 3: Migrate xlsx skill
-- [ ] Task 4: Merge all worktrees
+- [x] Prerequisite: commit test files and plan to branch
+- [x] Task 1: Migrate docx skill
+- [x] Task 2: Migrate pdf skill
+- [x] Task 3: Migrate xlsx skill
+- [x] Task 4: Merge all worktrees
 
 ---
 
@@ -95,7 +95,7 @@ All steps below run inside `.worktrees/docx/`.
 - Modify: `skills/docx/scripts/accept_changes.py`
 - Modify: `skills/docx/scripts/comment.py`
 
-- [ ] **Step 1: Create pyproject.toml**
+- [x] **Step 1: Create pyproject.toml**
 
 ```toml
 [project]
@@ -111,7 +111,7 @@ dependencies = [
 package = false
 ```
 
-- [ ] **Step 2: Generate uv.lock**
+- [x] **Step 2: Generate uv.lock**
 
 ```bash
 export DOCX_SKILL_DIR="$(pwd)/skills/docx"
@@ -120,7 +120,7 @@ uv sync --project "$DOCX_SKILL_DIR"
 
 Verify `uv.lock` is generated, `.venv/` is created (already in `.gitignore`).
 
-- [ ] **Step 3: Update SKILL.md — add Runtime section**
+- [x] **Step 3: Update SKILL.md — add Runtime section**
 
 Insert after the header/frontmatter, before the first content section (matching pptx pattern):
 
@@ -141,7 +141,7 @@ Use `uv sync --project "$DOCX_SKILL_DIR"` once if you want a persistent local en
 Input and output files stay relative to your current working directory unless you pass absolute paths.
 ```
 
-- [ ] **Step 4: Update SKILL.md — replace all `python scripts/...` commands**
+- [x] **Step 4: Update SKILL.md — replace all `python scripts/...` commands**
 
 All occurrences (10 total in SKILL.md) change from:
 ```
@@ -154,7 +154,7 @@ uv run --project "$DOCX_SKILL_DIR" python "$DOCX_SKILL_DIR/scripts/office/unpack
 
 Pattern: `python scripts/X` → `uv run --project "$DOCX_SKILL_DIR" python "$DOCX_SKILL_DIR/scripts/X"`
 
-- [ ] **Step 5: Update SKILL.md — Dependencies section**
+- [x] **Step 5: Update SKILL.md — Dependencies section**
 
 The current Dependencies section lists non-Python tools (pandoc, docx npm package, LibreOffice, Poppler). **Keep these entries** and add uv/pyproject.toml as the Python dependency source. Final structure should match pptx's Dependencies section:
 
@@ -170,7 +170,7 @@ The current Dependencies section lists non-Python tools (pandoc, docx npm packag
 - **Poppler**: `pdftoppm` for images
 ```
 
-- [ ] **Step 6: Update Python script docstrings/usage messages**
+- [x] **Step 6: Update Python script docstrings/usage messages**
 
 Update usage strings in these scripts to show the new `uv run` command format:
 - `scripts/office/unpack.py` — usage in docstring
@@ -180,7 +180,7 @@ Update usage strings in these scripts to show the new `uv run` command format:
 - `scripts/accept_changes.py` — usage/error messages
 - `scripts/comment.py` — usage/error messages
 
-- [ ] **Step 7: Verify with test file**
+- [x] **Step 7: Verify with test file**
 
 Test the migration against the sample file at `docs/plans/test/test.docx`:
 
@@ -206,7 +206,7 @@ rm -rf /tmp/docx_unpacked/ /tmp/test_output.docx
 
 All commands must complete without import errors or missing dependency failures.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 You are already inside the worktree. Run from the worktree root:
 ```bash
@@ -474,7 +474,7 @@ git commit -m "feat(xlsx): run skill via uv project"
 
 ## Task 4: Merge all worktrees
 
-- [ ] **Prerequisites — verify before merging:**
+- [x] **Prerequisites — verify before merging:**
 
 ```bash
 # 1. Main working directory is clean (no uncommitted changes)
@@ -489,7 +489,7 @@ git log --oneline feat/pdf-uv -1
 git log --oneline feat/xlsx-uv -1
 ```
 
-- [ ] **Merge:**
+- [x] **Merge:**
 
 ```bash
 # Back in the main working directory
@@ -501,7 +501,7 @@ git worktree remove .worktrees/pdf
 git worktree remove .worktrees/xlsx
 ```
 
-- [ ] **Verify final state:**
+- [x] **Verify final state:**
 ```bash
 ls skills/docx/pyproject.toml skills/pdf/pyproject.toml skills/xlsx/pyproject.toml
 ```
