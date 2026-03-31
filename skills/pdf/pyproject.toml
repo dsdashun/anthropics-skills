@@ -1,0 +1,15 @@
+[project]
+name = "codex-skill-pdf"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+  "pypdf",
+  "pdfplumber",
+  "pillow",
+  "pdf2image",
+  "reportlab",
+  "pandas",
+]
+
+[tool.uv]
+package = false

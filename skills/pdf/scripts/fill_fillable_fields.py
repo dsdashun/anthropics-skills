@@ -89,7 +89,7 @@ def monkeypatch_pydpf_method():
 
 if __name__ == "__main__":
     if len(sys.argv) != 4:
-        print("Usage: fill_fillable_fields.py [input pdf] [field_values.json] [output pdf]")
+        print("Usage: uv run --project \"$PDF_SKILL_DIR\" python \"$PDF_SKILL_DIR/scripts/fill_fillable_fields.py\" [input pdf] [field_values.json] [output pdf]")
         sys.exit(1)
     monkeypatch_pydpf_method()
     input_pdf = sys.argv[1]

@@ -6,6 +6,21 @@ license: Proprietary. LICENSE.txt has complete terms
 
 # PDF Processing Guide
 
+## Runtime
+
+Use `uv` for every Python-based command in this skill.
+
+Before running commands, set `PDF_SKILL_DIR` to the absolute path of this skill directory, meaning the directory that contains this `SKILL.md`.
+
+```bash
+export PDF_SKILL_DIR="/absolute/path/to/pdf"
+uv sync --project "$PDF_SKILL_DIR"
+```
+
+Use `uv sync --project "$PDF_SKILL_DIR"` once if you want a persistent local environment. Otherwise, `uv run --project "$PDF_SKILL_DIR" ...` will resolve dependencies on demand.
+
+Input and output files stay relative to your current working directory unless you pass absolute paths.
+
 ## Overview
 
 This guide covers essential PDF processing operations using Python libraries and command-line tools. For advanced features, JavaScript libraries, and detailed examples, see REFERENCE.md. If you need to fill out a PDF form, read FORMS.md and follow its instructions.
@@ -232,7 +247,7 @@ pdftk input.pdf rotate 1east output rotated.pdf
 
 ### Extract Text from Scanned PDFs
 ```python
-# Requires: pip install pytesseract pdf2image
+# Requires: Tesseract OCR installed on the system
 import pytesseract
 from pdf2image import convert_from_path
 
@@ -305,6 +320,17 @@ with open("encrypted.pdf", "wb") as output:
 | Command line merge | qpdf | `qpdf --empty --pages ...` |
 | OCR scanned PDFs | pytesseract | Convert to image first |
 | Fill PDF forms | pdf-lib or pypdf (see FORMS.md) | See FORMS.md |
+
+## Dependencies
+
+- `uv` - Python runtime and dependency management for this skill
+- `pyproject.toml` - the Python dependency set for this skill; use it via `uv run --project "$PDF_SKILL_DIR" ...` or `uv sync --project "$PDF_SKILL_DIR"`
+- `uv sync --project "$PDF_SKILL_DIR"` - optional warm-up to create/update the local environment
+- **Poppler** (`pdftotext`, `pdfimages`) - text and image extraction
+- **qpdf** - command-line merge/split operations
+- **pdftk** - form field and page manipulation
+- **LibreOffice** - format conversion
+- **Tesseract** (`pytesseract`) - OCR on scanned PDFs (requires separate system install)
 
 ## Next Steps
 
