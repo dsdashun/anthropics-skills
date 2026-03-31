@@ -5,13 +5,13 @@ Labels each thumbnail with its XML filename (e.g., slide1.xml).
 Hidden slides are shown with a placeholder pattern.
 
 Usage:
-    python thumbnail.py input.pptx [output_prefix] [--cols N]
+    uv run --project "$PPTX_SKILL_DIR" python "$PPTX_SKILL_DIR/scripts/thumbnail.py" input.pptx [output_prefix] [--cols N]
 
 Examples:
-    python thumbnail.py presentation.pptx
+    uv run --project "$PPTX_SKILL_DIR" python "$PPTX_SKILL_DIR/scripts/thumbnail.py" presentation.pptx
     # Creates: thumbnails.jpg
 
-    python thumbnail.py template.pptx grid --cols 4
+    uv run --project "$PPTX_SKILL_DIR" python "$PPTX_SKILL_DIR/scripts/thumbnail.py" template.pptx grid --cols 4
     # Creates: grid.jpg (or grid-1.jpg, grid-2.jpg for large decks)
 """
 
@@ -173,6 +173,9 @@ def convert_to_images(pptx_path: Path, temp_dir: Path) -> list[Path]:
         env=get_soffice_env(),
     )
     if result.returncode != 0 or not pdf_path.exists():
+        details = result.stderr.strip() or result.stdout.strip()
+        if details:
+            raise RuntimeError(f"PDF conversion failed: {details}")
         raise RuntimeError("PDF conversion failed")
 
     result = subprocess.run(
@@ -188,6 +191,9 @@ def convert_to_images(pptx_path: Path, temp_dir: Path) -> list[Path]:
         text=True,
     )
     if result.returncode != 0:
+        details = result.stderr.strip() or result.stdout.strip()
+        if details:
+            raise RuntimeError(f"Image conversion failed: {details}")
         raise RuntimeError("Image conversion failed")
 
     return sorted(temp_dir.glob("slide-*.jpg"))

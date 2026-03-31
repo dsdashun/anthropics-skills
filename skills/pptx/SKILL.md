@@ -6,11 +6,26 @@ license: Proprietary. LICENSE.txt has complete terms
 
 # PPTX Skill
 
+## Runtime
+
+Use `uv` for every Python-based command in this skill.
+
+Before running commands, set `PPTX_SKILL_DIR` to the absolute path of this skill directory, meaning the directory that contains this `SKILL.md`.
+
+```bash
+export PPTX_SKILL_DIR="/absolute/path/to/pptx"
+uv sync --project "$PPTX_SKILL_DIR"
+```
+
+Use `uv sync --project "$PPTX_SKILL_DIR"` once if you want a persistent local environment. Otherwise, `uv run --project "$PPTX_SKILL_DIR" ...` will resolve dependencies on demand.
+
+Input and output files stay relative to your current working directory unless you pass absolute paths.
+
 ## Quick Reference
 
 | Task | Guide |
 |------|-------|
-| Read/analyze content | `python -m markitdown presentation.pptx` |
+| Read/analyze content | `uv run --project "$PPTX_SKILL_DIR" markitdown presentation.pptx` |
 | Edit or create from template | Read [editing.md](editing.md) |
 | Create from scratch | Read [pptxgenjs.md](pptxgenjs.md) |
 
@@ -20,13 +35,13 @@ license: Proprietary. LICENSE.txt has complete terms
 
 ```bash
 # Text extraction
-python -m markitdown presentation.pptx
+uv run --project "$PPTX_SKILL_DIR" markitdown presentation.pptx
 
 # Visual overview
-python scripts/thumbnail.py presentation.pptx
+uv run --project "$PPTX_SKILL_DIR" python "$PPTX_SKILL_DIR/scripts/thumbnail.py" presentation.pptx
 
 # Raw XML
-python scripts/office/unpack.py presentation.pptx unpacked/
+uv run --project "$PPTX_SKILL_DIR" python "$PPTX_SKILL_DIR/scripts/office/unpack.py" presentation.pptx unpacked/
 ```
 
 ---
@@ -147,7 +162,7 @@ Your first render is almost never correct. Approach QA as a bug hunt, not a conf
 ### Content QA
 
 ```bash
-python -m markitdown output.pptx
+uv run --project "$PPTX_SKILL_DIR" markitdown output.pptx
 ```
 
 Check for missing content, typos, wrong order.
@@ -155,7 +170,7 @@ Check for missing content, typos, wrong order.
 **When using templates, check for leftover placeholder text:**
 
 ```bash
-python -m markitdown output.pptx | grep -iE "xxxx|lorem|ipsum|this.*(page|slide).*layout"
+uv run --project "$PPTX_SKILL_DIR" markitdown output.pptx | grep -iE "xxxx|lorem|ipsum|this.*(page|slide).*layout"
 ```
 
 If grep returns results, fix them before declaring success.
@@ -209,7 +224,7 @@ Report ALL issues found, including minor ones.
 Convert presentations to individual slide images for visual inspection:
 
 ```bash
-python scripts/office/soffice.py --headless --convert-to pdf output.pptx
+uv run --project "$PPTX_SKILL_DIR" python "$PPTX_SKILL_DIR/scripts/office/soffice.py" --headless --convert-to pdf output.pptx
 pdftoppm -jpeg -r 150 output.pdf slide
 ```
 
@@ -223,10 +238,57 @@ pdftoppm -jpeg -r 150 -f N -l N output.pdf slide-fixed
 
 ---
 
+## Environment Checks
+
+Before editing or rendering a presentation, check that the needed tools are available for the path you plan to use.
+
+```bash
+export PPTX_SKILL_DIR="/absolute/path/to/pptx"
+
+command -v uv
+uv sync --project "$PPTX_SKILL_DIR"
+
+command -v soffice
+command -v pdftoppm
+command -v npm
+```
+
+If a command is missing, install it before continuing with the workflow that needs it.
+
+## Tools And When To Use Them
+
+| Tool | Use it when | Notes |
+|------|------|------|
+| `markitdown` | You need text, outline, placeholder, or QA extraction from a `.pptx` | Runs through `uv run --project "$PPTX_SKILL_DIR" markitdown ...` |
+| `scripts/thumbnail.py` | You need a fast contact-sheet style overview of a deck or template | Depends on `soffice`, `libreoffice-impress`, and `pdftoppm` |
+| `scripts/office/unpack.py` | You need raw XML for slide editing or inspection | First step for template-based editing |
+| `scripts/add_slide.py` | You need to duplicate a slide or create one from a layout | Use instead of manual file copying |
+| `scripts/clean.py` | You removed or reordered slides and need to drop orphaned files/rels | Run before packing |
+| `scripts/office/pack.py` | You need to rebuild a valid `.pptx` from an unpacked directory | Final step after XML edits |
+| `scripts/office/validate.py` | You need explicit schema/repair validation on an Office file | Usually used indirectly by `pack.py` |
+| `scripts/office/soffice.py` | You want to run `soffice` conversion through the skill helper | Mainly for PPTX to PDF render steps; PPTX support still depends on `libreoffice-impress` |
+| `pdftoppm` | You already have a PDF and need per-slide JPEGs | Used in visual QA after PDF conversion |
+| `pptxgenjs` | You are creating a presentation from scratch instead of editing a template | See `pptxgenjs.md` |
+
+## Dependencies By Capability
+
+| Capability | What it is used for | Required dependencies |
+|------|------|------|
+| Text extraction | Read slide text, placeholder text, QA extracted content | `uv`, this skill's `pyproject.toml` |
+| XML unpack/edit/pack | Template-based editing, structural PPTX changes, validation | `uv`, this skill's `pyproject.toml` |
+| Thumbnail grid generation | Quick visual overview of slide layouts | `uv`, this skill's `pyproject.toml`, `soffice` from `libreoffice-core`, `libreoffice-impress`, Poppler `pdftoppm` |
+| PDF render for visual QA | Convert PPTX to PDF before slide image export | `soffice` from `libreoffice-core`, plus `libreoffice-impress` for PPTX import/render support |
+| PDF to slide images | Produce `slide-01.jpg` style files for visual inspection | Poppler `pdftoppm` |
+| Create slides from scratch | Programmatic deck generation with JavaScript | `npm`, `pptxgenjs` |
+
+---
+
 ## Dependencies
 
-- `pip install "markitdown[pptx]"` - text extraction
-- `pip install Pillow` - thumbnail grids
+- `uv` - Python runtime and dependency management for this skill
+- `pyproject.toml` - the Python dependency set for this skill; use it via `uv run --project "$PPTX_SKILL_DIR" ...` or `uv sync --project "$PPTX_SKILL_DIR"`
+- `uv sync --project "$PPTX_SKILL_DIR"` - optional warm-up to create/update the local environment
 - `npm install -g pptxgenjs` - creating from scratch
-- LibreOffice (`soffice`) - PDF conversion (auto-configured for sandboxed environments via `scripts/office/soffice.py`)
+- `libreoffice-core` - provides the `soffice` binary used by this skill
+- `libreoffice-impress` - required when `soffice` needs to open or render `.pptx` files
 - Poppler (`pdftoppm`) - PDF to images
