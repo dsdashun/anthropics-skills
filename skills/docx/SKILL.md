@@ -6,6 +6,21 @@ license: Proprietary. LICENSE.txt has complete terms
 
 # DOCX creation, editing, and analysis
 
+## Runtime
+
+Use `uv` for every Python-based command in this skill.
+
+Before running commands, set `DOCX_SKILL_DIR` to the absolute path of this skill directory, meaning the directory that contains this `SKILL.md`.
+
+```bash
+export DOCX_SKILL_DIR="/absolute/path/to/docx"
+uv sync --project "$DOCX_SKILL_DIR"
+```
+
+Use `uv sync --project "$DOCX_SKILL_DIR"` once if you want a persistent local environment. Otherwise, `uv run --project "$DOCX_SKILL_DIR" ...` will resolve dependencies on demand.
+
+Input and output files stay relative to your current working directory unless you pass absolute paths.
+
 ## Overview
 
 A .docx file is a ZIP archive containing XML files.
@@ -23,7 +38,7 @@ A .docx file is a ZIP archive containing XML files.
 Legacy `.doc` files must be converted before editing:
 
 ```bash
-python scripts/office/soffice.py --headless --convert-to docx document.doc
+uv run --project "$DOCX_SKILL_DIR" python "$DOCX_SKILL_DIR/scripts/office/soffice.py" --headless --convert-to docx document.doc
 ```
 
 ### Reading Content
@@ -33,13 +48,13 @@ python scripts/office/soffice.py --headless --convert-to docx document.doc
 pandoc --track-changes=all document.docx -o output.md
 
 # Raw XML access
-python scripts/office/unpack.py document.docx unpacked/
+uv run --project "$DOCX_SKILL_DIR" python "$DOCX_SKILL_DIR/scripts/office/unpack.py" document.docx unpacked/
 ```
 
 ### Converting to Images
 
 ```bash
-python scripts/office/soffice.py --headless --convert-to pdf document.docx
+uv run --project "$DOCX_SKILL_DIR" python "$DOCX_SKILL_DIR/scripts/office/soffice.py" --headless --convert-to pdf document.docx
 pdftoppm -jpeg -r 150 document.pdf page
 ```
 
@@ -48,7 +63,7 @@ pdftoppm -jpeg -r 150 document.pdf page
 To produce a clean document with all tracked changes accepted (requires LibreOffice):
 
 ```bash
-python scripts/accept_changes.py input.docx output.docx
+uv run --project "$DOCX_SKILL_DIR" python "$DOCX_SKILL_DIR/scripts/accept_changes.py" input.docx output.docx
 ```
 
 ---
@@ -74,7 +89,7 @@ Packer.toBuffer(doc).then(buffer => fs.writeFileSync("doc.docx", buffer));
 ### Validation
 After creating the file, validate it. If validation fails, unpack, fix the XML, and repack.
 ```bash
-python scripts/office/validate.py doc.docx
+uv run --project "$DOCX_SKILL_DIR" python "$DOCX_SKILL_DIR/scripts/office/validate.py" doc.docx
 ```
 
 ### Page Size
@@ -401,7 +416,7 @@ sections: [{
 
 ### Step 1: Unpack
 ```bash
-python scripts/office/unpack.py document.docx unpacked/
+uv run --project "$DOCX_SKILL_DIR" python "$DOCX_SKILL_DIR/scripts/office/unpack.py" document.docx unpacked/
 ```
 Extracts XML, pretty-prints, merges adjacent runs, and converts smart quotes to XML entities (`&#x201C;` etc.) so they survive editing. Use `--merge-runs false` to skip run merging.
 
@@ -427,15 +442,15 @@ Edit files in `unpacked/word/`. See XML Reference below for patterns.
 
 **Adding comments:** Use `comment.py` to handle boilerplate across multiple XML files (text must be pre-escaped XML):
 ```bash
-python scripts/comment.py unpacked/ 0 "Comment text with &amp; and &#x2019;"
-python scripts/comment.py unpacked/ 1 "Reply text" --parent 0  # reply to comment 0
-python scripts/comment.py unpacked/ 0 "Text" --author "Custom Author"  # custom author name
+uv run --project "$DOCX_SKILL_DIR" python "$DOCX_SKILL_DIR/scripts/comment.py" unpacked/ 0 "Comment text with &amp; and &#x2019;"
+uv run --project "$DOCX_SKILL_DIR" python "$DOCX_SKILL_DIR/scripts/comment.py" unpacked/ 1 "Reply text" --parent 0  # reply to comment 0
+uv run --project "$DOCX_SKILL_DIR" python "$DOCX_SKILL_DIR/scripts/comment.py" unpacked/ 0 "Text" --author "Custom Author"  # custom author name
 ```
 Then add markers to document.xml (see Comments in XML Reference).
 
 ### Step 3: Pack
 ```bash
-python scripts/office/pack.py unpacked/ output.docx --original document.docx
+uv run --project "$DOCX_SKILL_DIR" python "$DOCX_SKILL_DIR/scripts/office/pack.py" unpacked/ output.docx --original document.docx
 ```
 Validates with auto-repair, condenses XML, and creates DOCX. Use `--validate false` to skip.
 
@@ -584,6 +599,9 @@ After running `comment.py` (see Step 2), add markers to document.xml. For replie
 
 ## Dependencies
 
+- `uv` - Python runtime and dependency management for this skill
+- `pyproject.toml` - the Python dependency set for this skill; use it via `uv run --project "$DOCX_SKILL_DIR" ...` or `uv sync --project "$DOCX_SKILL_DIR"`
+- `uv sync --project "$DOCX_SKILL_DIR"` - optional warm-up to create/update the local environment
 - **pandoc**: Text extraction
 - **docx**: `npm install -g docx` (new documents)
 - **LibreOffice**: PDF conversion (auto-configured for sandboxed environments via `scripts/office/soffice.py`)
